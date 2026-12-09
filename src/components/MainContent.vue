@@ -436,8 +436,9 @@ onBeforeUnmount(() => {
   flex-direction: column;
   max-width: 1120px;
   margin: 24px auto;
-  min-height: calc(100vh - 48px);
-  min-height: calc(100dvh - 48px);
+  height: calc(100vh - 48px);
+  height: calc(100dvh - 48px);
+  overflow: hidden;
   background: var(--surface);
   border: 2px solid;
   border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
@@ -446,6 +447,7 @@ onBeforeUnmount(() => {
 
 /* ---------- 标题栏 ---------- */
 .site-header {
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -499,6 +501,7 @@ onBeforeUnmount(() => {
 .toolbar {
   position: relative;
   z-index: 20;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -637,6 +640,9 @@ onBeforeUnmount(() => {
 
 /* ---------- 布局 ---------- */
 .layout {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   gap: 16px;
@@ -961,10 +967,7 @@ onBeforeUnmount(() => {
 
 /* ---------- 状态栏 ---------- */
 .site-footer {
-  position: sticky;
-  bottom: 0;
-  z-index: 15;
-  margin-top: auto;
+  flex: none;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1180,8 +1183,8 @@ onBeforeUnmount(() => {
 @media (max-width: 820px) {
   .site {
     margin: 8px;
-    min-height: calc(100vh - 16px);
-    min-height: calc(100dvh - 16px);
+    height: calc(100vh - 16px);
+    height: calc(100dvh - 16px);
   }
 
   .layout {
