@@ -462,14 +462,6 @@ function onVisibilityChange(): void {
   }
 }
 
-function onWindowBlur(): void {
-  showAwayState();
-}
-
-function onWindowFocus(): void {
-  if (!document.hidden) showActiveState();
-}
-
 const theme = ref<Theme>("light");
 const isDark = computed(() => theme.value === "dark");
 const openMenu = ref<MenuName | null>(null);
@@ -548,8 +540,6 @@ onMounted(() => {
   const iconHref = iconLink?.getAttribute("href");
   if (iconHref) normalFavicon = iconHref;
   document.addEventListener("visibilitychange", onVisibilityChange);
-  window.addEventListener("blur", onWindowBlur);
-  window.addEventListener("focus", onWindowFocus);
 
   if (booting.value) {
     try {
@@ -572,8 +562,6 @@ onBeforeUnmount(() => {
   document.removeEventListener("click", onDocumentClick);
   document.removeEventListener("keydown", onKeydown);
   document.removeEventListener("visibilitychange", onVisibilityChange);
-  window.removeEventListener("blur", onWindowBlur);
-  window.removeEventListener("focus", onWindowFocus);
   document.title = NORMAL_TITLE;
   cleanupBootListeners();
   resizeObserver?.disconnect();
