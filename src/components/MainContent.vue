@@ -207,6 +207,25 @@
             </dl>
           </div>
         </section>
+
+        <section id="links" class="section">
+          <h2 class="section-title">Links<span class="section-jp">リンク</span></h2>
+          <div class="section-body">
+            <div class="link-buttons">
+              <a
+                v-for="link in links"
+                :key="link.href"
+                class="link-btn"
+                :href="link.href"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="link-btn-label">{{ link.label }}</span>
+                <span class="link-btn-url">{{ link.url }}</span>
+              </a>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
 
@@ -883,6 +902,56 @@ onBeforeUnmount(() => {
 .now-row dd {
   margin: 0;
   font-size: 12.5px;
+}
+
+/* Links（横向平铺按钮） */
+.link-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.link-btn {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 4px 12px;
+  color: var(--text);
+  text-decoration: none;
+  background: var(--surface);
+  border: 1px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  box-shadow: inset 1px 1px 0 var(--surface-raised);
+  border-radius: 0;
+}
+
+.link-btn:hover,
+.link-btn:focus-visible {
+  color: var(--accent-text);
+  background: var(--accent);
+}
+
+.link-btn:active {
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+  box-shadow: inset 1px 1px 0 var(--border);
+}
+
+.link-btn-label {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.link-btn-url {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  opacity: 0.75;
+}
+
+@media (max-width: 520px) {
+  .link-btn {
+    flex: 1 1 calc(50% - 8px);
+    justify-content: center;
+  }
 }
 
 /* ---------- 状态栏 ---------- */
