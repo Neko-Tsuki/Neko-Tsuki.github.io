@@ -6,6 +6,8 @@
 :root {
   --font-ui: Tahoma, "MS Sans Serif", "Segoe UI", "Noto Sans SC",
     "PingFang SC", "Microsoft YaHei", "Hiragino Sans", sans-serif;
+  --font-text: "Noto Serif CJK SC", "Songti SC", "SimSun", "Noto Serif SC",
+    "Times New Roman", serif;
   --font-mono: "MS Gothic", ui-monospace, SFMono-Regular, Menlo, Consolas,
     "Liberation Mono", monospace;
 }
@@ -76,9 +78,13 @@ body {
   font-family: var(--font-ui);
   font-size: 14px;
   line-height: 1.7;
+  letter-spacing: 0.01em;
   color: var(--text);
   background-color: var(--bg);
   overflow: hidden;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeSpeed;
 }
 
 h1,

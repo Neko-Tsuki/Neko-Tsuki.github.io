@@ -107,7 +107,8 @@
       </div>
     </div>
 
-    <div class="layout">
+    <div class="layout-wrap">
+      <div ref="scrollArea" class="layout" @scroll="onLayoutScroll">
       <aside class="sidebar">
         <div class="window-titlebar">
           <span class="window-title">Profile</span>
@@ -228,6 +229,20 @@
         </section>
 
       </main>
+      </div>
+
+      <div class="win-scrollbar" aria-hidden="true">
+        <button class="ws-btn" type="button" tabindex="-1" @click="scrollByStep(-1)">▲</button>
+        <div ref="trackEl" class="ws-track" @pointerdown="onTrackPointerDown">
+          <div
+            v-show="scrollbarVisible"
+            class="ws-thumb"
+            :style="thumbStyle"
+            @pointerdown.stop="startThumbDrag"
+          ></div>
+        </div>
+        <button class="ws-btn" type="button" tabindex="-1" @click="scrollByStep(1)">▼</button>
+      </div>
     </div>
 
     <footer class="site-footer">
@@ -246,7 +261,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref } from "vue";
 import avatarUrl from "../assets/padoru.webp";
 
 type Theme = "light" | "dark";
@@ -334,6 +349,86 @@ const interests = ["东方 Project", "音游", "Cosplay", "前端", "独立网�
 
 const lastUpdated = new Date(__BUILD_TIME__).toISOString().slice(0, 10);
 
+/* ---------- 自绘 Win98 滚动条 ---------- */
+const scrollArea = ref<HTMLElement | null>(null);
+const trackEl = ref<HTMLElement | null>(null);
+const thumbHeight = ref(0);
+const thumbTop = ref(0);
+const scrollbarVisible = ref(false);
+const thumbStyle = computed(() => ({
+  height: `${thumbHeight.value}px`,
+  transform: `translateY(${thumbTop.value}px)`,
+}));
+
+let resizeObserver: ResizeObserver | undefined;
+let dragStartY = 0;
+let dragStartScroll = 0;
+let dragMaxTop = 1;
+
+function updateScrollbar(): void {
+  const el = scrollArea.value;
+  const track = trackEl.value;
+  if (!el || !track) return;
+  const trackH = track.clientHeight;
+  const scrollH = el.scrollHeight;
+  const clientH = el.clientHeight;
+  if (trackH <= 0 || scrollH <= clientH + 1) {
+    scrollbarVisible.value = false;
+    return;
+  }
+  const h = Math.max(24, Math.round((clientH / scrollH) * trackH));
+  thumbHeight.value = Math.min(h, trackH);
+  const maxTop = Math.max(0, trackH - thumbHeight.value);
+  const ratio = el.scrollTop / Math.max(1, scrollH - clientH);
+  thumbTop.value = Math.round(ratio * maxTop);
+  scrollbarVisible.value = true;
+}
+
+function onLayoutScroll(): void {
+  updateScrollbar();
+}
+
+function scrollByStep(direction: number): void {
+  const el = scrollArea.value;
+  if (!el) return;
+  el.scrollTop += direction * 40;
+}
+
+function onTrackPointerDown(event: PointerEvent): void {
+  const el = scrollArea.value;
+  const track = trackEl.value;
+  if (!el || !track) return;
+  const rect = track.getBoundingClientRect();
+  const maxTop = Math.max(1, track.clientHeight - thumbHeight.value);
+  const y = event.clientY - rect.top - thumbHeight.value / 2;
+  const ratio = Math.max(0, Math.min(1, y / maxTop));
+  el.scrollTop = ratio * (el.scrollHeight - el.clientHeight);
+  updateScrollbar();
+}
+
+function startThumbDrag(event: PointerEvent): void {
+  const track = trackEl.value;
+  if (!track || !scrollArea.value) return;
+  event.preventDefault();
+  dragStartY = event.clientY;
+  dragStartScroll = scrollArea.value.scrollTop;
+  dragMaxTop = Math.max(1, track.clientHeight - thumbHeight.value);
+  window.addEventListener("pointermove", onThumbDrag);
+  window.addEventListener("pointerup", stopThumbDrag, { once: true });
+}
+
+function onThumbDrag(event: PointerEvent): void {
+  const el = scrollArea.value;
+  if (!el) return;
+  const delta = event.clientY - dragStartY;
+  const range = el.scrollHeight - el.clientHeight;
+  el.scrollTop = dragStartScroll + (delta / dragMaxTop) * range;
+}
+
+function stopThumbDrag(): void {
+  window.removeEventListener("pointermove", onThumbDrag);
+}
+
 const theme = ref<Theme>("light");
 const isDark = computed(() => theme.value === "dark");
 const openMenu = ref<MenuName | null>(null);
@@ -417,12 +512,19 @@ onMounted(() => {
     document.addEventListener("keydown", onBootSkip);
     document.addEventListener("pointerdown", onBootSkip);
   }
+
+  resizeObserver = new ResizeObserver(() => updateScrollbar());
+  if (scrollArea.value) resizeObserver.observe(scrollArea.value);
+  if (trackEl.value) resizeObserver.observe(trackEl.value);
+  void nextTick(updateScrollbar);
 });
 
 onBeforeUnmount(() => {
   document.removeEventListener("click", onDocumentClick);
   document.removeEventListener("keydown", onKeydown);
   cleanupBootListeners();
+  resizeObserver?.disconnect();
+  window.removeEventListener("pointermove", onThumbDrag);
   if (bootTimer !== undefined) {
     window.clearTimeout(bootTimer);
     bootTimer = undefined;
@@ -639,15 +741,27 @@ onBeforeUnmount(() => {
 }
 
 /* ---------- 布局 ---------- */
-.layout {
+.layout-wrap {
   flex: 1 1 auto;
   min-height: 0;
+  display: flex;
+}
+
+.layout {
+  flex: 1 1 auto;
+  min-width: 0;
   overflow-y: auto;
   display: grid;
   grid-template-columns: 220px minmax(0, 1fr);
   gap: 16px;
   padding: 16px;
   align-items: start;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.layout::-webkit-scrollbar {
+  display: none;
 }
 
 /* ---------- 侧栏（Win98 窗口） ---------- */
@@ -1179,6 +1293,85 @@ onBeforeUnmount(() => {
   }
 }
 
+/* ---------- Win98 自绘滚动条 ---------- */
+.win-scrollbar {
+  flex: none;
+  width: 17px;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface-sunken);
+  border-left: 1px solid var(--bevel-dark);
+  box-shadow: inset 1px 0 0 var(--bevel-light);
+  user-select: none;
+  touch-action: none;
+}
+
+.ws-btn {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  line-height: 1;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+.ws-btn:active {
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+}
+
+.ws-track {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 1px 0;
+  cursor: pointer;
+}
+
+.ws-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: var(--surface);
+  border: 1px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  box-shadow: inset 1px 1px 0 var(--surface-raised);
+  cursor: grab;
+}
+
+.ws-thumb:active {
+  cursor: grabbing;
+}
+
+/* ---------- 做旧排版 ---------- */
+.handle,
+.bio,
+.group-text,
+.side-now,
+.section-body,
+.entry-desc,
+.note-title,
+.now-row dd {
+  font-family: var(--font-text);
+  letter-spacing: 0.015em;
+}
+
+.section-body,
+.bio,
+.group-text,
+.side-now {
+  text-shadow: 0 0 0.35px rgba(0, 0, 0, 0.2);
+}
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 820px) {
   .site {
@@ -1216,6 +1409,29 @@ onBeforeUnmount(() => {
   .now-row {
     grid-template-columns: 1fr;
     gap: 0;
+  }
+
+  .win-scrollbar {
+    display: none;
+  }
+
+  .layout {
+    scrollbar-width: thin;
+    scrollbar-color: var(--surface) var(--surface-sunken);
+  }
+
+  .layout::-webkit-scrollbar {
+    display: block;
+    width: 10px;
+  }
+
+  .layout::-webkit-scrollbar-track {
+    background: var(--surface-sunken);
+  }
+
+  .layout::-webkit-scrollbar-thumb {
+    background: var(--surface);
+    border: 1px solid var(--bevel-dark);
   }
 }
 </style>
