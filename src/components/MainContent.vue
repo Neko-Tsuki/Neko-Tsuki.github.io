@@ -161,6 +161,25 @@
           </div>
         </section>
 
+        <section id="links" class="section">
+          <h2 class="section-title">Links<span class="section-jp">リンク</span></h2>
+          <div class="section-body">
+            <div class="link-buttons">
+              <a
+                v-for="link in links"
+                :key="link.href"
+                class="link-btn"
+                :href="link.href"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <span class="link-btn-label">{{ link.label }}</span>
+                <span class="link-btn-url">{{ link.url }}</span>
+              </a>
+            </div>
+          </div>
+        </section>
+
         <section id="projects" class="section">
           <h2 class="section-title">Projects<span class="section-jp">製作</span></h2>
           <div class="section-body">
@@ -208,24 +227,6 @@
           </div>
         </section>
 
-        <section id="links" class="section">
-          <h2 class="section-title">Links<span class="section-jp">リンク</span></h2>
-          <div class="section-body">
-            <div class="link-buttons">
-              <a
-                v-for="link in links"
-                :key="link.href"
-                class="link-btn"
-                :href="link.href"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <span class="link-btn-label">{{ link.label }}</span>
-                <span class="link-btn-url">{{ link.url }}</span>
-              </a>
-            </div>
-          </div>
-        </section>
       </main>
     </div>
 
@@ -431,8 +432,12 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .site {
+  display: flex;
+  flex-direction: column;
   max-width: 1120px;
   margin: 24px auto;
+  min-height: calc(100vh - 48px);
+  min-height: calc(100dvh - 48px);
   background: var(--surface);
   border: 2px solid;
   border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
@@ -956,6 +961,10 @@ onBeforeUnmount(() => {
 
 /* ---------- 状态栏 ---------- */
 .site-footer {
+  position: sticky;
+  bottom: 0;
+  z-index: 15;
+  margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1171,6 +1180,8 @@ onBeforeUnmount(() => {
 @media (max-width: 820px) {
   .site {
     margin: 8px;
+    min-height: calc(100vh - 16px);
+    min-height: calc(100dvh - 16px);
   }
 
   .layout {
