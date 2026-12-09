@@ -4,36 +4,35 @@ on:
   push:
     branches:
       - main # 监听 main 分支的提交
+  workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build-and-deploy:
     runs-on: ubuntu-latest
 
     steps:
-      # 1. 检出代码
       - name: Checkout code
-        uses: actions/checkout@v3
+        uses: actions/checkout@v4
 
-      # 2. 设置 Node.js 环境
       - name: Setup Node.js
-        uses: actions/setup-node@v3
+        uses: actions/setup-node@v4
         with:
           node-version: 20
+          cache: npm
 
-      # 3. 安装依赖并构建
-      - name: Install and Build
-        run: |
-          npm install
-          npm run build
-       # 创建或更新 CNAME 文件
-      - name: Create or Update CNAME file
-        run: |
-          echo "www.shika-mori.top" > dist/CNAME
+      - name: Install dependencies
+        run: npm ci
 
-      # 4. 部署到 GitHub Pages
+      - name: Build
+        run: npm run build
+
       - name: Deploy to GitHub Pages
-        uses: peaceiris/actions-gh-pages@v3
+        uses: peaceiris/actions-gh-pages@v4
         with:
-          github_token: ${{ secrets.GH_TOKEN }}
-          publish_branch: gh-pages # 部署到 gh-pages 分支
-          publish_dir: dist        # Vite 构建的输出目录
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./dist
+          cname: meri.moe
