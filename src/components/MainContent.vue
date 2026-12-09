@@ -1,136 +1,354 @@
 <template>
-  <div class="page">
-    <BackgroundGlow />
+  <div class="site">
+    <transition name="boot-fade">
+      <div v-if="booting" class="boot" role="status" aria-label="正在启动 Neko-Tsuki OS">
+        <div class="boot-window">
+          <div class="boot-titlebar">
+            <span class="boot-title">Neko-Tsuki OS</span>
+            <span class="boot-controls" aria-hidden="true"><span>_</span><span>□</span><span>✕</span></span>
+          </div>
+          <div class="boot-body">
+            <div class="boot-avatar-frame">
+              <img class="boot-avatar" :src="avatarUrl" alt="" aria-hidden="true" />
+            </div>
+            <p class="boot-sub">
+              Starting up<span class="dots" aria-hidden="true"><span>.</span><span>.</span><span>.</span></span>
+            </p>
+            <div class="boot-progress" aria-hidden="true"><i></i></div>
+          </div>
+        </div>
+        <p class="boot-hint">点击任意位置或按任意键跳过</p>
+      </div>
+    </transition>
 
-    <p class="site-title" aria-hidden="true">HokoriChan's Website();</p>
+    <header class="site-header">
+      <div class="titlebar-main">
+        <span class="site-name">index.html</span>
+        <span class="site-jp">在代码的世界里修行，在幻想的境界里生活。</span>
+      </div>
+      <div class="window-controls" aria-hidden="true">
+        <span>_</span><span>□</span><span>✕</span>
+      </div>
+    </header>
 
-    <main class="content">
-      <section class="profile card" aria-labelledby="profile-name">
-        <div class="avatar-wrap">
-          <img
-            class="avatar"
-            :src="avatarUrl"
-            :alt="`${name} 的头像`"
-            width="240"
-            height="240"
-            decoding="async"
-            fetchpriority="high"
+    <div class="toolbar">
+      <div class="menubar" role="menubar" aria-label="站点菜单">
+        <a class="menu-btn" role="menuitem" href="#home"><span class="acc">(H)</span>OME</a>
+
+        <div class="menu-root">
+          <button
+            class="menu-btn"
+            type="button"
+            role="menuitem"
+            aria-haspopup="true"
+            :aria-expanded="openMenu === 'links'"
+            @click.stop="toggleMenu('links')"
+          >
+            <span class="acc">(L)</span>INKS
+          </button>
+          <ul v-if="openMenu === 'links'" class="menu-popup" role="menu" aria-label="链接" @click.stop>
+            <li v-for="link in links" :key="link.href" role="none">
+              <a
+                class="menu-item"
+                role="menuitem"
+                :href="link.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                @click="closeMenus"
+              >
+                <span class="acc">({{ link.acc }})</span>
+                <span>{{ link.label }}</span>
+                <span class="menu-url">{{ link.url }}</span>
+              </a>
+            </li>
+          </ul>
+        </div>
+
+        <div class="menu-root">
+          <button
+            class="menu-btn"
+            type="button"
+            role="menuitem"
+            aria-haspopup="true"
+            :aria-expanded="openMenu === 'view'"
+            @click.stop="toggleMenu('view')"
+          >
+            <span class="acc">(V)</span>IEW
+          </button>
+          <ul v-if="openMenu === 'view'" class="menu-popup" role="menu" aria-label="视图" @click.stop>
+            <li role="none">
+              <button
+                class="menu-item"
+                type="button"
+                role="menuitemcheckbox"
+                :aria-checked="isDark"
+                @click="toggleNightMode"
+              >
+                <span class="menu-check" aria-hidden="true">{{ isDark ? "✔" : "" }}</span>
+                <span>夜间模式</span>
+              </button>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="controls">
+        <svg class="torii" viewBox="0 0 24 20" aria-hidden="true">
+          <path
+            d="M3 3h18M4.5 6.5h15M6.2 3.3 7 18M17.8 3.3 17 18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.6"
+            stroke-linecap="round"
           />
+        </svg>
+        <span class="tag-label">PERSONAL WEB</span>
+        <span class="since">Since 2024</span>
+      </div>
+    </div>
+
+    <div class="layout">
+      <aside class="sidebar">
+        <div class="window-titlebar">
+          <span class="window-title">Profile</span>
+          <span class="window-buttons" aria-hidden="true"><span>_</span><span>□</span><span>✕</span></span>
         </div>
+        <div class="window-body">
+          <div class="avatar-frame">
+            <img
+              class="avatar"
+              :src="avatarUrl"
+              alt="尘尘酱 HokoriChan 的头像"
+              width="120"
+              height="120"
+              decoding="async"
+            />
+          </div>
+          <p class="handle">
+            尘尘酱<br />
+            <span class="handle-en">HokoriChan</span>
+          </p>
+          <p class="bio">
+            个人势 Blogger、Coder、Cosplayer、音游玩家，偶尔是笨蛋⑨与车万厨。
+          </p>
 
-        <div class="intro">
-          <h1 id="profile-name" class="name">{{ name }}</h1>
-          <h2 class="title">
-            <span class="title-text">{{ typedTitle }}</span>
-            <span class="cursor" aria-hidden="true"></span>
-          </h2>
-          <p class="desc">{{ description }}</p>
+          <fieldset class="group">
+            <legend>Now</legend>
+            <p class="group-text">最近在重写这个主页，顺便整理旧文章。</p>
+          </fieldset>
+
+          <fieldset class="group">
+            <legend>Interests</legend>
+            <ul class="tags">
+              <li v-for="tag in interests" :key="tag">{{ tag }}</li>
+            </ul>
+          </fieldset>
         </div>
-      </section>
+      </aside>
 
-      <nav class="actions" aria-label="站点导航">
-        <a class="btn" :href="blogUrl">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M4 5.5A1.5 1.5 0 0 1 5.5 4h9L20 9.5v9A1.5 1.5 0 0 1 18.5 20h-13A1.5 1.5 0 0 1 4 18.5v-13Z"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linejoin="round"
-            />
-            <path d="M14 4v6h6" fill="none" stroke="currentColor" stroke-width="1.6" />
-          </svg>
-          <span>博客</span>
-        </a>
+      <main class="main">
+        <section id="home" class="section">
+          <h2 class="section-title">Introduction<span class="section-jp">はじめに</span></h2>
+          <div class="section-body">
+            <p>
+              你好，欢迎来到这间小小的个人网页。我是尘尘酱（HokoriChan），一个喜欢东方
+              Project、音游，也喜欢折腾网页的人。
+            </p>
+            <p>
+              这里放着我参与的企划、正在做的东西，以及一些零散记录。没有精心的排期，更像是一本长期维护的手账——
+              想起来就写两笔，然后慢慢把它留在网上。
+            </p>
+          </div>
+        </section>
 
-        <a class="btn" :href="friendsUrl">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="8" cy="9" r="2" fill="none" stroke="currentColor" stroke-width="1.6" />
-            <circle cx="16" cy="9" r="2" fill="none" stroke="currentColor" stroke-width="1.6" />
-            <circle cx="5.5" cy="13.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4" />
-            <circle cx="18.5" cy="13.5" r="1.6" fill="none" stroke="currentColor" stroke-width="1.4" />
-            <path
-              d="M12 13c-2 0-3.6 1.4-3.6 2.9 0 .9.7 1.4 1.6 1.4.8 0 1.3-.4 2-.4s1.2.4 2 .4c.9 0 1.6-.5 1.6-1.4C15.6 14.4 14 13 12 13Z"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.5"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <span>喵友们</span>
-        </a>
+        <section id="projects" class="section">
+          <h2 class="section-title">Projects<span class="section-jp">製作</span></h2>
+          <div class="section-body">
+            <ul class="entry-list">
+              <li v-for="project in projects" :key="project.name" class="entry">
+                <div class="entry-head">
+                  <span class="entry-name">{{ project.name }}</span>
+                  <a
+                    v-if="project.href"
+                    class="entry-link"
+                    :href="project.href"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    >visit →</a
+                  >
+                  <span v-else class="entry-link is-muted">local only</span>
+                </div>
+                <p class="entry-desc">{{ project.desc }}</p>
+              </li>
+            </ul>
+          </div>
+        </section>
 
-        <a class="btn" :href="fediverseUrl" target="_blank" rel="noopener noreferrer">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6" />
-            <path d="M4 12h16M12 4c2.2 2.2 3.3 5 3.3 8s-1.1 5.8-3.3 8c-2.2-2.2-3.3-5-3.3-8S9.8 6.2 12 4Z" fill="none" stroke="currentColor" stroke-width="1.4" />
-          </svg>
-          <span>喵窝</span>
-        </a>
+        <section id="diary" class="section">
+          <h2 class="section-title">Recent Notes<span class="section-jp">日記</span></h2>
+          <div class="section-body">
+            <ul class="note-list">
+              <li v-for="note in notes" :key="note.href" class="note">
+                <time class="note-date" :datetime="note.date">{{ note.date }}</time>
+                <a class="note-title" :href="note.href">{{ note.title }}</a>
+              </li>
+            </ul>
+          </div>
+        </section>
 
-        <button class="btn" type="button" :aria-pressed="isDark" @click="toggleTheme">
-          <svg v-if="isDark" class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.6" />
-            <path
-              d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.1 5.1l1.6 1.6M17.3 17.3l1.6 1.6M18.9 5.1l-1.6 1.6M6.7 17.3l-1.6 1.6"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linecap="round"
-            />
-          </svg>
-          <svg v-else class="icon" viewBox="0 0 24 24" aria-hidden="true">
-            <path
-              d="M20 14.2A8 8 0 1 1 9.8 4a6.4 6.4 0 0 0 10.2 10.2Z"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="1.6"
-              stroke-linejoin="round"
-            />
-          </svg>
-          <span>{{ isDark ? "日间模式" : "夜间模式" }}</span>
-        </button>
-      </nav>
-    </main>
+        <section id="about" class="section">
+          <h2 class="section-title">Now<span class="section-jp">近況</span></h2>
+          <div class="section-body">
+            <dl class="now-list">
+              <div v-for="item in nowItems" :key="item.label" class="now-row">
+                <dt>{{ item.label }}</dt>
+                <dd>{{ item.value }}</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
+      </main>
+    </div>
 
-    <button
-      class="fx-toggle"
-      type="button"
-      :aria-pressed="fxEnabled"
-      :title="fxEnabled ? '关闭飘落特效' : '开启飘落特效'"
-      :aria-label="fxEnabled ? '关闭飘落特效' : '开启飘落特效'"
-      @click="toggleFx"
-    >
-      <span aria-hidden="true">{{ fxEnabled ? "🍃" : "🚫" }}</span>
-    </button>
+    <footer class="site-footer">
+      <div class="status-bar" aria-label="站点信息">
+        <span class="status-cell">© 2024–2026 Neko-Tsuki · 尘尘落落格</span>
+        <span class="status-cell">内容版权归作者所有，转载请注明出处。</span>
+        <span class="status-cell">Last updated <time :datetime="lastUpdated">{{ lastUpdated }}</time></span>
+      </div>
+      <div class="badges" aria-hidden="true">
+        <span class="badge-88">NEKO<br />TSUKI</span>
+        <span class="badge-88">PERSONAL<br />WEB</span>
+        <span class="badge-88">TOUHOU<br />PROJECT</span>
+      </div>
+    </footer>
   </div>
 </template>
 
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import BackgroundGlow from "./BackgroundGlow.vue";
-import LeafFallEffect from "../assets/js/leafEffect";
 import avatarUrl from "../assets/padoru.webp";
 
 type Theme = "light" | "dark";
+type MenuName = "links" | "view";
 
-const name = "尘尘酱 HokoriChan";
-const fullTitle =
-  "个人势 Blogger, Coder, Cosplayer, 音游玩家, 以及笨蛋⑨和车万厨";
-const description =
-  "很高兴你能找到咱ˋ( ° ▽、° ) ！\n你可以叫咱『尘尘酱』或者『鹿鹿酱』。\n什么都会又好像什么都不会，前端开发绝赞学习中！👋";
+interface Project {
+  name: string;
+  desc: string;
+  href?: string;
+}
 
-const blogUrl = "https://blog.meri.moe";
-const friendsUrl = "https://blog.meri.moe/friends/";
-const fediverseUrl = "https://nya.one/@hokori";
+interface Note {
+  date: string;
+  title: string;
+  href: string;
+}
 
-const theme = ref<Theme>("dark");
+interface LinkItem {
+  label: string;
+  href: string;
+  url: string;
+  acc: string;
+}
+
+const projects: Project[] = [
+  {
+    name: "Touhou Chronicle / 东方行状录",
+    desc: "参与的东方 Project 同人刊物。",
+    href: "https://www.touhouchronicle.com/",
+  },
+  {
+    name: "尘尘落落格",
+    desc: "用 Astro 搭建的个人博客，记录文章与日常。",
+    href: "https://blog.meri.moe",
+  },
+  {
+    name: "Personal Website",
+    desc: "你正在看的这一页，与 AI Agent 共同创作，没有套用模板。",
+    href: "https://meri.moe",
+  },
+  {
+    name: "Homelab",
+    desc: "自建服务与网络实验，暂时没有公开入口。",
+  },
+];
+
+const notes: Note[] = [
+  {
+    date: "2026-09-25",
+    title: "我竟然让 ClaudeCode 做出了我一辈子也想不出来的设计风格",
+    href: "https://blog.meri.moe/posts/claude-code-about-refactor/",
+  },
+  {
+    date: "2026-07-23",
+    title: "让 AI 给自己写了个博客主题",
+    href: "https://blog.meri.moe/posts/ai-coding-assistant/",
+  },
+  {
+    date: "2026-07-02",
+    title: "给 Waline 评论系统调教成 Firefly 的样子",
+    href: "https://blog.meri.moe/posts/waline-firefly-theme/",
+  },
+  {
+    date: "2025-12-01",
+    title: "一篇琪露诺都能看懂的 Cosplay 指南",
+    href: "https://blog.meri.moe/posts/touhou-cosplay/",
+  },
+];
+
+const nowItems = [
+  { label: "正在学习", value: "前端工程化、TypeScript，以及 CSS 里那些容易被忽略的细节。" },
+  { label: "正在做", value: "重写个人主页，维护「尘尘落落格」博客。" },
+  { label: "兴趣", value: "东方 Project、音游、Cosplay，以及独立网络文化。" },
+  { label: "关于本站", value: "2024 年开始搭建，与 AI Agent 共同创作，没有使用建站模板。" },
+];
+
+const links: LinkItem[] = [
+  { label: "Blog", href: "https://blog.meri.moe", url: "blog.meri.moe", acc: "B" },
+  { label: "GitHub", href: "https://github.com/Neko-Tsuki", url: "github.com", acc: "G" },
+  { label: "Fediverse", href: "https://nya.one/@hokori", url: "nya.one", acc: "F" },
+  { label: "Friends", href: "https://blog.meri.moe/friends/", url: "blog.meri.moe", acc: "R" },
+];
+
+const interests = ["东方 Project", "音游", "Cosplay", "前端", "独立网络"];
+
+const lastUpdated = new Date(__BUILD_TIME__).toISOString().slice(0, 10);
+
+const theme = ref<Theme>("light");
 const isDark = computed(() => theme.value === "dark");
+const openMenu = ref<MenuName | null>(null);
 
-const typedTitle = ref("");
-const fxEnabled = ref(false);
+const bootParams = new URLSearchParams(window.location.search);
+const bootReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+const bootForce = bootParams.get("boot") === "1";
+const bootDisabled = bootParams.get("noboot") === "1";
+let bootSeen = false;
+try {
+  bootSeen = sessionStorage.getItem("hp-boot-shown") === "1";
+} catch {
+  /* 隐私模式下忽略 */
+}
+// 首次进入才播放；同会话内再次进入自动跳过。?boot=1 强制播放，?noboot=1 关闭。
+const booting = ref(bootForce || (!bootDisabled && !bootReducedMotion && !bootSeen));
+let bootTimer: number | undefined;
 
-let typeTimer: number | undefined;
-let effect: LeafFallEffect | null = null;
+function cleanupBootListeners(): void {
+  document.removeEventListener("keydown", onBootSkip);
+  document.removeEventListener("pointerdown", onBootSkip);
+}
+
+function finishBoot(): void {
+  booting.value = false;
+  if (bootTimer !== undefined) {
+    window.clearTimeout(bootTimer);
+    bootTimer = undefined;
+  }
+  cleanupBootListeners();
+}
+
+function onBootSkip(): void {
+  finishBoot();
+}
 
 function applyTheme(next: Theme): void {
   theme.value = next;
@@ -138,365 +356,783 @@ function applyTheme(next: Theme): void {
   try {
     localStorage.setItem("hp-theme", next);
   } catch {
-    /* 忽略隐私模式下的存储限制 */
+    /* 隐私模式下忽略存储失败 */
   }
 }
 
-function toggleTheme(): void {
+function toggleNightMode(): void {
   applyTheme(isDark.value ? "light" : "dark");
+  closeMenus();
 }
 
-function prefersReducedMotion(): boolean {
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+function toggleMenu(name: MenuName): void {
+  openMenu.value = openMenu.value === name ? null : name;
 }
 
-function startFx(): void {
-  if (!effect) effect = new LeafFallEffect();
-  effect.start();
-  fxEnabled.value = true;
+function closeMenus(): void {
+  openMenu.value = null;
 }
 
-function stopFx(): void {
-  effect?.stop();
-  effect = null;
-  fxEnabled.value = false;
+function onDocumentClick(): void {
+  closeMenus();
 }
 
-function toggleFx(): void {
-  if (fxEnabled.value) {
-    stopFx();
-    try {
-      localStorage.setItem("hp-fx", "off");
-    } catch {
-      /* ignore */
-    }
-  } else {
-    startFx();
-    try {
-      localStorage.setItem("hp-fx", "on");
-    } catch {
-      /* ignore */
-    }
-  }
-}
-
-function startTyping(): void {
-  if (prefersReducedMotion()) {
-    typedTitle.value = fullTitle;
-    return;
-  }
-  let i = 0;
-  typedTitle.value = "";
-  typeTimer = window.setInterval(() => {
-    i += 1;
-    typedTitle.value = fullTitle.slice(0, i);
-    if (i >= fullTitle.length && typeTimer !== undefined) {
-      window.clearInterval(typeTimer);
-      typeTimer = undefined;
-    }
-  }, 42);
+function onKeydown(event: KeyboardEvent): void {
+  if (event.key === "Escape") closeMenus();
 }
 
 onMounted(() => {
-  // 与 theme-init.js 保持一致：读取首帧已应用的主题
-  const current = document.documentElement.getAttribute("data-theme");
-  theme.value = current === "light" ? "light" : "dark";
+  const currentTheme = document.documentElement.getAttribute("data-theme");
+  theme.value = currentTheme === "light" ? "light" : "dark";
+  document.addEventListener("click", onDocumentClick);
+  document.addEventListener("keydown", onKeydown);
 
-  startTyping();
-
-  // 飘落特效：尊重用户选择与减少动态偏好，移动端默认关闭以省电
-  const savedFx = (() => {
+  if (booting.value) {
     try {
-      return localStorage.getItem("hp-fx");
+      sessionStorage.setItem("hp-boot-shown", "1");
     } catch {
-      return null;
+      /* ignore */
     }
-  })();
-  const autoEnable = !prefersReducedMotion() && window.innerWidth >= 768;
-  const shouldEnable = savedFx === "on" ? true : savedFx === "off" ? false : autoEnable;
-  if (shouldEnable) startFx();
+    bootTimer = window.setTimeout(finishBoot, 1800);
+    document.addEventListener("keydown", onBootSkip);
+    document.addEventListener("pointerdown", onBootSkip);
+  }
 });
 
 onBeforeUnmount(() => {
-  if (typeTimer !== undefined) window.clearInterval(typeTimer);
-  effect?.destroy();
-  effect = null;
+  document.removeEventListener("click", onDocumentClick);
+  document.removeEventListener("keydown", onKeydown);
+  cleanupBootListeners();
+  if (bootTimer !== undefined) {
+    window.clearTimeout(bootTimer);
+    bootTimer = undefined;
+  }
 });
 </script>
 
 <style scoped>
-.page {
-  position: relative;
-  min-height: 100dvh;
+.site {
+  max-width: 1120px;
+  margin: 24px auto;
+  background: var(--surface);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  box-shadow: 2px 2px 0 var(--bevel-shadow);
+}
+
+/* ---------- 标题栏 ---------- */
+.site-header {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
-  padding: clamp(1rem, 4vw, 2.5rem);
-  isolation: isolate;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 3px 4px 3px 8px;
+  background: linear-gradient(90deg, var(--title-a), var(--title-b));
+  color: var(--accent-text);
 }
 
-.site-title {
-  position: absolute;
-  top: clamp(1rem, 3vw, 2rem);
-  left: clamp(1rem, 3vw, 3rem);
-  margin: 0;
-  font-size: clamp(0.85rem, 2.4vw, 1.15rem);
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--accent);
-  opacity: 0.75;
-  user-select: none;
-  pointer-events: none;
-}
-
-.content {
-  position: relative;
-  z-index: 2;
-  width: 100%;
-  max-width: 920px;
+.titlebar-main {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: clamp(1.25rem, 3vw, 2rem);
-  animation: rise 0.7s var(--ease) both;
-}
-
-.card {
-  width: 100%;
-  display: grid;
-  grid-template-columns: auto 1fr;
-  align-items: center;
-  gap: clamp(1.25rem, 4vw, 2.5rem);
-  padding: clamp(1.5rem, 4vw, 3rem);
-  background: var(--card);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  animation: rise 0.7s var(--ease) both;
-  animation-delay: 0.05s;
-}
-
-.avatar-wrap {
-  position: relative;
-  width: clamp(140px, 20vw, 200px);
-  height: clamp(140px, 20vw, 200px);
-  justify-self: center;
-}
-
-.avatar-wrap::after {
-  content: "";
-  position: absolute;
-  inset: -10px;
-  border-radius: 50%;
-  background: radial-gradient(circle, var(--ring), transparent 70%);
-  filter: blur(12px);
-  z-index: -1;
-  opacity: 0.9;
-}
-
-.avatar {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-  border: 3px solid var(--accent);
-  box-shadow: 0 0 30px -8px var(--ring);
-  animation: float 7s ease-in-out infinite;
-}
-
-.intro {
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 4px 8px;
   min-width: 0;
 }
 
-.name {
-  margin: 0;
-  font-size: clamp(1.6rem, 4.5vw, 2.4rem);
-  font-weight: 800;
-  line-height: 1.2;
-  color: var(--name-color);
-  letter-spacing: 0.01em;
+.site-name {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: var(--accent-text);
 }
 
-.title {
-  margin: 0.4rem 0 0;
-  font-size: clamp(0.95rem, 2.6vw, 1.25rem);
-  font-weight: 600;
-  line-height: 1.5;
-  background: linear-gradient(90deg, var(--accent), var(--accent-2));
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  color: transparent;
-  min-height: 1.6em;
-  word-break: break-word;
+.site-jp {
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.82);
 }
 
-.cursor::after {
-  content: "|";
-  margin-left: 1px;
-  -webkit-text-fill-color: var(--accent);
-  color: var(--accent);
-  animation: blink 1s steps(1) infinite;
-}
-
-.desc {
-  margin: 0.9rem 0 0;
-  font-size: clamp(0.9rem, 2.4vw, 1rem);
-  color: var(--text-dim);
-  white-space: pre-line;
-}
-
-.actions {
+.window-controls {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
-  width: 100%;
-  animation: rise 0.7s var(--ease) both;
-  animation-delay: 0.12s;
+  flex: none;
+  gap: 2px;
 }
 
-.btn {
+.window-controls span,
+.window-buttons span {
+  width: 16px;
+  height: 14px;
+  display: grid;
+  place-items: center;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+}
+
+/* ---------- 菜单栏 ---------- */
+.toolbar {
+  position: relative;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  padding: 1px 4px 2px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--bevel-dark);
+  box-shadow: inset 0 -1px 0 var(--bevel-light);
+}
+
+.menubar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1px;
+}
+
+.menu-root {
+  position: relative;
+}
+
+.menu-btn {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.6rem 1.15rem;
-  font: inherit;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: var(--btn-text);
-  background: var(--btn-bg);
-  border: 1px solid var(--card-border);
-  border-radius: var(--radius-pill);
+  padding: 2px 8px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 0;
   text-decoration: none;
   cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  transition:
-    background-color 0.25s var(--ease),
-    color 0.25s var(--ease),
-    transform 0.25s var(--ease),
-    box-shadow 0.25s var(--ease);
 }
 
-.btn:hover,
-.btn:focus-visible {
-  background: var(--btn-hover-bg);
-  color: var(--btn-hover-text);
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px -12px var(--accent);
+.menu-btn:hover,
+.menu-btn[aria-expanded="true"] {
+  color: var(--accent-text);
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
-.btn:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+.acc {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  opacity: 0.85;
 }
 
-.btn:active {
-  transform: translateY(0);
+.menu-popup {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 30;
+  min-width: 210px;
+  margin: 0;
+  padding: 2px;
+  list-style: none;
+  background: var(--surface);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  box-shadow: 2px 2px 0 var(--bevel-shadow);
 }
 
-.icon {
-  width: 1.15em;
-  height: 1.15em;
+.menu-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 3px 10px 3px 6px;
+  font-family: var(--font-ui);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text);
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.menu-item:hover,
+.menu-item:focus-visible {
+  color: var(--accent-text);
+  background: var(--accent);
+  outline: none;
+}
+
+.menu-item .acc {
   flex: none;
 }
 
-.fx-toggle {
-  position: fixed;
-  right: max(1rem, env(safe-area-inset-right));
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  z-index: 5;
-  width: 44px;
-  height: 44px;
-  display: inline-flex;
+.menu-url {
+  margin-left: auto;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  opacity: 0.7;
+}
+
+.menu-check {
+  flex: none;
+  width: 12px;
+  text-align: center;
+  font-size: 11px;
+}
+
+.controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.torii {
+  width: 18px;
+  height: 15px;
+  color: var(--text-secondary);
+}
+
+.tag-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.1em;
+  color: var(--text-secondary);
+  border: 1px solid var(--border);
+  padding: 1px 4px;
+}
+
+.since {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-secondary);
+}
+
+/* ---------- 布局 ---------- */
+.layout {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+  align-items: start;
+}
+
+/* ---------- 侧栏（Win98 窗口） ---------- */
+.sidebar {
+  background: var(--surface);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+}
+
+.window-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 3px 2px 6px;
+  background: linear-gradient(90deg, var(--title-a), var(--title-b));
+  color: var(--accent-text);
+}
+
+.window-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.window-buttons {
+  display: flex;
+  gap: 2px;
+}
+
+.window-buttons span {
+  width: 14px;
+  height: 13px;
+  font-size: 8px;
+}
+
+.window-body {
+  padding: 10px;
+}
+
+.avatar-frame {
+  width: 126px;
+  margin: 0 auto 8px;
+  padding: 2px;
+  background: var(--surface);
+  border: 1px solid;
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+}
+
+.avatar {
+  display: block;
+  width: 120px;
+  height: 120px;
+  object-fit: cover;
+}
+
+.handle {
+  margin: 0;
+  text-align: center;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.handle-en {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--text-secondary);
+}
+
+.bio {
+  margin: 8px 0 0;
+  padding: 5px 6px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--field-text);
+  background: var(--field-bg);
+  border: 1px solid;
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+}
+
+.group {
+  min-width: 0;
+  margin: 10px 0 0;
+  padding: 8px;
+  border: 1px solid var(--bevel-dark);
+  box-shadow: inset 0 0 0 1px var(--bevel-light);
+}
+
+.group legend {
+  padding: 0 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.group-text {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tags li {
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+}
+
+/* ---------- 主内容 ---------- */
+.main {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.section {
+  background: var(--surface);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  scroll-margin-top: 8px;
+}
+
+.section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 0;
+  padding: 2px 6px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: var(--accent-text);
+  background: linear-gradient(90deg, var(--title-a), var(--title-b));
+}
+
+.section-jp {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+.section-body {
+  padding: 10px 12px;
+}
+
+.section-body p {
+  margin: 0 0 8px;
+}
+
+.section-body p:last-child {
+  margin-bottom: 0;
+}
+
+.entry-list,
+.note-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.entry {
+  padding: 7px 0;
+  border-bottom: 1px dotted var(--border);
+}
+
+.entry:last-child {
+  border-bottom: none;
+}
+
+.entry-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.entry-name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.entry-link {
+  font-family: var(--font-mono);
+  font-size: 10px;
+}
+
+.entry-link.is-muted {
+  color: var(--text-secondary);
+  text-decoration: none;
+}
+
+.entry-desc {
+  margin: 2px 0 0;
+  font-size: 12px;
+  color: var(--text-secondary);
+}
+
+.note {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  padding: 5px 0;
+  border-bottom: 1px dotted var(--border);
+}
+
+.note:last-child {
+  border-bottom: none;
+}
+
+.note-date {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+}
+
+.note-title {
+  font-size: 12.5px;
+}
+
+.now-list {
+  margin: 0;
+}
+
+.now-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  gap: 10px;
+  padding: 5px 0;
+  border-bottom: 1px dotted var(--border);
+}
+
+.now-row:last-child {
+  border-bottom: none;
+}
+
+.now-row dt {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--accent);
+}
+
+.now-row dd {
+  margin: 0;
+  font-size: 12.5px;
+}
+
+/* ---------- 状态栏 ---------- */
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  padding: 4px 6px;
+  background: var(--surface);
+  border-top: 1px solid var(--bevel-dark);
+  box-shadow: inset 0 1px 0 var(--bevel-light);
+}
+
+.status-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.status-cell {
+  padding: 0 6px;
+  font-size: 11px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+  border: 1px solid;
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+}
+
+.status-cell:first-child {
+  color: var(--text);
+}
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.badge-88 {
+  width: 88px;
+  height: 31px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.2rem;
-  line-height: 1;
-  color: var(--btn-text);
-  background: var(--btn-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 50%;
-  cursor: pointer;
-  box-shadow: var(--shadow);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  transition:
-    background-color 0.25s var(--ease),
-    transform 0.25s var(--ease);
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 8px;
+  line-height: 1.15;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  background: var(--surface-raised);
+  border: 1px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
 }
 
-.fx-toggle:hover,
-.fx-toggle:focus-visible {
-  background: var(--btn-hover-bg);
-  transform: scale(1.06);
+/* ---------- 开机动画 ---------- */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: var(--bg);
 }
 
-.fx-toggle:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
+.boot-window {
+  width: min(320px, calc(100vw - 48px));
+  background: var(--surface);
+  border: 2px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+  box-shadow: 2px 2px 0 var(--bevel-shadow);
 }
 
-@keyframes rise {
+.boot-titlebar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 2px 3px 2px 6px;
+  background: linear-gradient(90deg, var(--title-a), var(--title-b));
+  color: var(--accent-text);
+}
+
+.boot-title {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.boot-controls {
+  display: flex;
+  gap: 2px;
+}
+
+.boot-controls span {
+  width: 14px;
+  height: 13px;
+  display: grid;
+  place-items: center;
+  font-size: 8px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid;
+  border-color: var(--bevel-light) var(--bevel-dark) var(--bevel-dark) var(--bevel-light);
+}
+
+.boot-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 14px 14px;
+}
+
+.boot-avatar-frame {
+  padding: 2px;
+  background: var(--surface);
+  border: 1px solid;
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+}
+
+.boot-avatar {
+  display: block;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+}
+
+.boot-sub {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+}
+
+.dots span {
+  animation: boot-blink 1.2s infinite;
+}
+
+.dots span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.dots span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.boot-progress {
+  width: 100%;
+  height: 14px;
+  padding: 2px;
+  background: var(--field-bg);
+  border: 1px solid;
+  border-color: var(--bevel-dark) var(--bevel-light) var(--bevel-light) var(--bevel-dark);
+  overflow: hidden;
+}
+
+.boot-progress i {
+  display: block;
+  width: 34%;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 6px, var(--title-b) 6px 12px);
+  animation: boot-slide 1.15s linear infinite;
+}
+
+.boot-hint {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.06em;
+  color: var(--accent-text);
+  opacity: 0.8;
+}
+
+.boot-fade-leave-active {
+  transition: opacity 0.4s ease;
+}
+
+.boot-fade-leave-to {
+  opacity: 0;
+}
+
+@keyframes boot-blink {
+  0%,
+  100% {
+    opacity: 0.2;
+  }
+
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes boot-slide {
   from {
-    opacity: 0;
-    transform: translateY(16px);
+    transform: translateX(-110%);
   }
+
   to {
-    opacity: 1;
-    transform: translateY(0);
+    transform: translateX(320%);
   }
 }
 
-@keyframes float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-8px);
+@media (prefers-reduced-motion: reduce) {
+  .boot {
+    display: none;
   }
 }
 
-@keyframes blink {
-  0%,
-  100% {
-    opacity: 1;
+/* ---------- 响应式 ---------- */
+@media (max-width: 820px) {
+  .site {
+    margin: 8px;
   }
-  50% {
-    opacity: 0;
-  }
-}
 
-/* 移动端：单列居中、按钮铺满、标题回到文档流 */
-@media (max-width: 720px) {
-  .card {
+  .layout {
     grid-template-columns: 1fr;
-    text-align: center;
+    gap: 12px;
+    padding: 10px;
   }
 
-  .intro {
-    text-align: center;
+  .toolbar {
+    align-items: flex-start;
   }
 
-  .site-title {
-    position: static;
-    margin-bottom: 0.5rem;
-    text-align: center;
+  .avatar-frame {
+    margin-left: 0;
+    margin-right: auto;
+  }
+
+  .handle {
+    text-align: left;
   }
 }
 
-@media (max-width: 480px) {
-  .actions {
-    flex-direction: column;
+@media (max-width: 520px) {
+  .site-jp {
+    display: none;
   }
 
-  .btn {
-    width: 100%;
+  .note,
+  .now-row {
+    grid-template-columns: 1fr;
+    gap: 0;
   }
 }
 </style>
