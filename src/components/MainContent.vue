@@ -429,6 +429,47 @@ function stopThumbDrag(): void {
   window.removeEventListener("pointermove", onThumbDrag);
 }
 
+/* ---------- 标签标题 / 图标 ---------- */
+const NORMAL_TITLE = "index.html";
+const AWAY_TITLE = "⚠ 错误 - 页面未响应";
+const AWAY_FAVICON = `data:image/svg+xml,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="0.5" y="0.5" width="15" height="15" fill="#c0c0c0" stroke="#000"/><path d="M4 4l8 8M12 4l-8 8" stroke="#c00" stroke-width="2"/></svg>',
+)}`;
+let normalFavicon = "/favicon.png";
+
+function setFavicon(href: string, type: string): void {
+  const link = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  if (!link) return;
+  link.href = href;
+  link.type = type;
+}
+
+function showAwayState(): void {
+  document.title = AWAY_TITLE;
+  setFavicon(AWAY_FAVICON, "image/svg+xml");
+}
+
+function showActiveState(): void {
+  document.title = NORMAL_TITLE;
+  setFavicon(normalFavicon, "image/png");
+}
+
+function onVisibilityChange(): void {
+  if (document.hidden) {
+    showAwayState();
+  } else {
+    showActiveState();
+  }
+}
+
+function onWindowBlur(): void {
+  showAwayState();
+}
+
+function onWindowFocus(): void {
+  if (!document.hidden) showActiveState();
+}
+
 const theme = ref<Theme>("light");
 const isDark = computed(() => theme.value === "dark");
 const openMenu = ref<MenuName | null>(null);
@@ -502,6 +543,14 @@ onMounted(() => {
   document.addEventListener("click", onDocumentClick);
   document.addEventListener("keydown", onKeydown);
 
+  document.title = NORMAL_TITLE;
+  const iconLink = document.querySelector<HTMLLinkElement>('link[rel="icon"]');
+  const iconHref = iconLink?.getAttribute("href");
+  if (iconHref) normalFavicon = iconHref;
+  document.addEventListener("visibilitychange", onVisibilityChange);
+  window.addEventListener("blur", onWindowBlur);
+  window.addEventListener("focus", onWindowFocus);
+
   if (booting.value) {
     try {
       sessionStorage.setItem("hp-boot-shown", "1");
@@ -522,6 +571,10 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener("click", onDocumentClick);
   document.removeEventListener("keydown", onKeydown);
+  document.removeEventListener("visibilitychange", onVisibilityChange);
+  window.removeEventListener("blur", onWindowBlur);
+  window.removeEventListener("focus", onWindowFocus);
+  document.title = NORMAL_TITLE;
   cleanupBootListeners();
   resizeObserver?.disconnect();
   window.removeEventListener("pointermove", onThumbDrag);
