@@ -23,7 +23,7 @@
 
     <header class="site-header">
       <div class="titlebar-main">
-        <span class="site-name">index.html</span>
+        <span class="site-name">尘尘酱的始发站</span>
         <span class="site-jp">在代码的世界里修行，在幻想的境界里生活。</span>
       </div>
       <div class="window-controls" aria-hidden="true">
@@ -430,10 +430,10 @@ function stopThumbDrag(): void {
 }
 
 /* ---------- 标签标题 / 图标 ---------- */
-const NORMAL_TITLE = "index.html";
-const AWAY_TITLE = "⚠ 错误 - 页面未响应";
+const NORMAL_TITLE = "尘尘酱的始发站｜Neko-Tsuki 个人主页";
+const AWAY_TITLE = "Aw, Snap! 页面崩溃了";
 const AWAY_FAVICON = `data:image/svg+xml,${encodeURIComponent(
-  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect x="0.5" y="0.5" width="15" height="15" fill="#c0c0c0" stroke="#000"/><path d="M4 4l8 8M12 4l-8 8" stroke="#c00" stroke-width="2"/></svg>',
+  '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><path d="M3.5 1h6.6L13 3.9V15H3.5z" fill="#f1f3f4" stroke="#5f6368" stroke-width="1"/><path d="M10.1 1v3h2.9" fill="none" stroke="#5f6368" stroke-width="1"/><circle cx="6.6" cy="8.3" r="0.85" fill="#5f6368"/><circle cx="9.9" cy="8.3" r="0.85" fill="#5f6368"/><path d="M6.2 11.6c1.1-1.1 3.1-1.1 4.2 0" fill="none" stroke="#5f6368" stroke-width="1" stroke-linecap="round"/></svg>',
 )}`;
 let normalFavicon = "/favicon.png";
 
